@@ -1,0 +1,42 @@
+Workcell License
+
+Copyright (c) 2026 Jacob Johns. All rights reserved.
+
+"Workcell" is the software this file comes with: the package, the installer and the virtual machine images.
+By installing or running it you accept these terms.
+
+1. What you may do
+
+   - Install and run Workcell, free of charge, on as many machines as you like, at home or at work.
+   - Let the people you choose, such as your family or your team, use the Workcell you run.
+   - Keep copies of it as backups of your own.
+
+2. What you may not do
+
+   - Sell, rent or lease Workcell, or charge others for access to it.
+   - Give, publish or pass on copies of it, changed or not. Point people to the official download instead.
+   - Use its code in another product, or remove its copyright and license notices.
+
+3. What is yours
+
+   Everything you make or keep with Workcell is yours. This license gives the author no rights to it.
+
+4. Other people's software
+
+   Workcell comes with software by others, each under its own license, listed in THIRD-PARTY-NOTICES.txt and,
+   in the virtual machine images, under /usr/share/doc. Those licenses apply to those parts, and nothing here
+   takes away a right they give you. The coding agents and online services you use with Workcell have their own
+   terms, between you and their makers.
+
+5. Changes and ending
+
+   A later version may come with different terms; the version you have keeps these. If you break these terms,
+   your permission to use Workcell ends.
+
+6. No warranty
+
+   Workcell is provided "as is", without warranty of any kind, express or implied, including merchantability,
+   fitness for a particular purpose and non-infringement. As far as the law allows, the author is not liable
+   for any damage or loss that comes from using it or from not being able to use it.
+
+Anything not allowed here needs the author's written permission.
