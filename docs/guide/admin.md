@@ -18,14 +18,15 @@ Workcell runs on a virtual machine of its own (amd64). Give it:
 Each [release](https://github.com/Leavii/workcell-releases/releases/latest) has two: `.qcow2` for Proxmox, KVM and libvirt, `.ova` for VMware and VirtualBox.
 
 1. Import it. On VMware or VirtualBox, import the OVA. On Proxmox:
-   1. Make a VM without a disk, with the CPUs and memory above. Proxmox's own choices for the rest are fine.
-   2. Download the `.qcow2` on the Proxmox host (`curl -fLO <its address>`) and run `qm disk import <VM ID> workcell-VERSION-amd64.qcow2 <storage>` there.
-   3. Under the VM's Hardware, the disk is now there as unused: add it. Under Options, turn it on in the boot order and put it first. Otherwise the VM starts from the network.
-2. Add the second, blank disk, before the first start.
-3. Start it and open the VM's console. After a minute or two it shows the address to open and a setup code. No address? There's no DHCP on that network: choose **1) Network** and set one.
+   1. Click **Create VM** and give it a name. Under **OS**, choose **Do not use any media**. Under **Disks**, click the bin next to `scsi0`, so that it says **No Disks**. Set **Cores** to 4 under **CPU** and **Memory (MiB)** to 8192 under **Memory**, or more, and choose your network under **Network**. Leave the rest as it is and click **Finish**. Don't start the VM yet.
+   2. Open the Proxmox host's shell as root. Download the `.qcow2` with `curl -fLO <its address>`, then run `qm disk import <VM ID> workcell-VERSION-amd64.qcow2 <storage>`. The VM ID is the number in front of the VM's name; the storage is one that holds VM disks, like `local-lvm`.
+   3. Under the VM's **Hardware**, select **Unused Disk 0**, click **Edit**, then **Add**. It's now **Hard Disk (scsi0)**.
+   4. Under the VM's **Options**, select **Boot Order** and click **Edit**. Tick `scsi0`, drag it to the top by the handle at its left, and click **OK**. Otherwise the VM starts from the network.
+2. Add the second, blank disk, before the first start. On Proxmox: under **Hardware**, click **Add**, then **Hard Disk**, choose the **Storage** and the **Disk size**, and click **Add**.
+3. Start it and open the VM's console. After a minute or two it shows the address to open and a setup code, like `7K3QM-X9TDB`. Until then it can say that Workcell is inactive: just wait. A code works for 7 days; restart the VM for a new one. No address? There's no DHCP on that network: choose **1) Network** and set one.
 4. Open the address. The browser warns about the certificate, because Workcell made it itself: go on.
-5. Enter the setup code, your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
-6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents.
+5. Enter the setup code (small letters are fine, and you can leave out the dash), your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
+6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents. They can still be installing then: click **Finish** and sign in later, under **Settings**, **Agents**.
 
 Whoever sees the console can set Workcell up, and later can get a root shell there. Set it up right away, and guard access to the console. There is no default password, and nobody can sign in over SSH until you add a key to `/root/.ssh/authorized_keys`, in the console's root shell.
 
@@ -349,7 +350,7 @@ The new disk has to be at least as big as that file. Restart the VM at the end.
 ### A workspace that won't come up
 
 1. **Settings, Users**, **Edit…** for that person, **Restart**.
-2. Still not: **Repair**, in the same place. It sets the workspace up again and keeps its files.
+2. Still not: **Repair**, in the same place. It sets the workspace up again and keeps its files. That can take a few minutes: the page shows how far it is, and why if it fails. You can close it meanwhile.
 3. **Logs…**, then that person's workspace, says why.
 4. Is the disk full, or that person's disk limit reached? Then nothing can start in it: raise the limit.
 
