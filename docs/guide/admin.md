@@ -17,13 +17,17 @@ Workcell runs on a virtual machine of its own (amd64). Give it:
 
 Each [release](https://github.com/Leavii/workcell-releases/releases/latest) has two: `.qcow2` for Proxmox, KVM and libvirt, `.ova` for VMware and VirtualBox.
 
-1. Import it. On Proxmox, make a VM without a disk, then run `qm disk import <VM ID> workcell-VERSION-amd64.qcow2 <storage>` on the host, attach the disk under Hardware and put it first in the boot order. On VMware or VirtualBox, import the OVA.
-2. Start it and open the VM's console. After a minute or two it shows the address to open and a setup code. No address? There's no DHCP on that network: choose **1) Network** and set one.
-3. Open the address. The browser warns about the certificate, because Workcell made it itself: go on.
-4. Enter the setup code, your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
-5. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents.
+1. Import it. On VMware or VirtualBox, import the OVA. On Proxmox:
+   1. Make a VM without a disk, with the CPUs and memory above. Proxmox's own choices for the rest are fine.
+   2. Download the `.qcow2` on the Proxmox host (`curl -fLO <its address>`) and run `qm disk import <VM ID> workcell-VERSION-amd64.qcow2 <storage>` there.
+   3. Under the VM's Hardware, the disk is now there as unused: add it. Under Options, turn it on in the boot order and put it first. Otherwise the VM starts from the network.
+2. Add the second, blank disk, before the first start.
+3. Start it and open the VM's console. After a minute or two it shows the address to open and a setup code. No address? There's no DHCP on that network: choose **1) Network** and set one.
+4. Open the address. The browser warns about the certificate, because Workcell made it itself: go on.
+5. Enter the setup code, your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
+6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents.
 
-Whoever sees the console can set Workcell up, and later can get a root shell there. Set it up right away, and guard access to the console. There is no default password, and nobody can sign in over SSH until you add a key.
+Whoever sees the console can set Workcell up, and later can get a root shell there. Set it up right away, and guard access to the console. There is no default password, and nobody can sign in over SSH until you add a key to `/root/.ssh/authorized_keys`, in the console's root shell.
 
 ### On Debian 13
 
@@ -67,13 +71,15 @@ It should say `Signature Verified Successfully`, then `OK`.
 
 Set it in the setup wizard, or later under **Settings, Network**. There are three ways:
 
-| Way                                         | What it needs                                                               | Passkeys      |
-| ------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
-| At its IP, with its own certificate         | Nothing. Browsers warn about the certificate                                | Not in Chrome |
-| At a name, with a Let's Encrypt certificate | A public name that points here, and ports 80 and 443 open from the internet | Yes           |
-| Behind my reverse proxy                     | A proxy that does HTTPS for the name                                        | Yes           |
+| Way                                         | What it needs                                                      | Passkeys      |
+| ------------------------------------------- | ------------------------------------------------------------------ | ------------- |
+| At its IP, with its own certificate         | Nothing. Browsers warn about the certificate                       | Not in Chrome |
+| At a name, with a Let's Encrypt certificate | A public name that points here, and port 80 open from the internet | Yes           |
+| Behind my reverse proxy                     | A proxy that does HTTPS for the name                               | Yes           |
 
-Workcell renews its certificates by itself.
+Let's Encrypt only needs port 80, now and at every renewal. All it shows is a redirect to HTTPS. Open port 443 as well if people come from the internet.
+
+Workcell renews its certificates by itself. **Settings, Health and monitoring** shows until when yours runs and, if getting a new one fails, why. It tries again every hour.
 
 **Before you change the address:** passkeys belong to the name they were made at, and don't work at another. Set a password and authenticator app first (**Account…**), and have everyone else do the same.
 
@@ -381,7 +387,7 @@ You rarely need it. Where the last column names a page, change it there: the pag
 | `HTTPS`               | `off` (behind a proxy), `acme` or `self-signed`                                     | **Settings, Network**               |
 | `HTTP_PORT`           | The port that sends people on to HTTPS and answers Let's Encrypt: 80                | This file                           |
 | `ACME_EMAIL`          | An email for Let's Encrypt                                                          | **Settings, Network**               |
-| `ACME_DIRECTORY`      | Another certificate authority than Let's Encrypt                                    | This file                           |
+| `ACME_DIRECTORY`      | Another certificate authority than Let's Encrypt: its ACME directory's address      | This file                           |
 | `AUTH_MODE`           | `builtin`, or `proxy` for [the proxy's own sign-on](#the-proxys-own-single-sign-on) | This file                           |
 | `TRUSTED_PROXY`       | The reverse proxy's address                                                         | **Settings, Network**               |
 | `PROXY_SECRET`        | With `AUTH_MODE=proxy`: the secret the proxy sends                                  | This file                           |
