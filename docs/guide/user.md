@@ -78,7 +78,7 @@ The instructions on an agent's page are read at the start of every chat, in ever
 
 **Clone repository…** in a folder's menu gets a repository. For a private one, first give Workcell a way in under **Settings, Git**: **Make a key** and add it at your git host, or **Add a token…** for addresses that start with `https://`. Your name and email for commits are there too.
 
-**Source control** in a repository's menu shows what changed. (Just made one in the terminal? **Refresh** in the menu first.) Click a file for the differences, stage what you want, write a message and **Commit**. **Pull**, **Push**, **Fetch** and branches are in the same place, and so is the history.
+**Source control** in a repository's menu shows what changed. Click a file for the differences, stage what you want, write a message and **Commit**. **Pull**, **Push**, **Fetch** and branches are in the same place, and so is the history.
 
 If a merge or rebase gets stuck, the page says so and offers **Abort**, which puts everything back as it was. Or ask the agent to sort it out.
 
