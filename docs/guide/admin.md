@@ -189,7 +189,13 @@ sudo bash /opt/workcell/current/deploy/install.sh
 
 ### From the command line
 
-The same command updates a working Workcell. So does every other run of `install.sh`, a restore or a change of address too, except `--backup` and `--reset-sign-in`. `--version v1.2.3` picks a version. Older versions than the one you have aren't supported: restore a backup made with the old version instead.
+The same command updates a working Workcell:
+
+```sh
+sudo bash /opt/workcell/current/deploy/install.sh
+```
+
+So does every other run of `install.sh`, a restore or a change of address too, except `--backup`, `--reset-sign-in` and `--open-vault`. `--version v1.2.3` picks a version. Older versions than the one you have aren't supported: restore a backup made with the old version instead.
 
 Debian's own security updates install by themselves on the VM image. On your own Debian, that's up to you. Restart the VM now and then so a new kernel takes effect.
 
@@ -217,7 +223,7 @@ On the machine, with everything in it ([a root shell](#a-root-shell) on the VM i
 sudo bash /opt/workcell/current/deploy/install.sh --backup /root/workcell.wcbackup --homes
 ```
 
-It asks for a passphrase. People can keep working. The file is about as big as everyone's files together, so check that it fits.
+It asks for a passphrase. People can keep working. The file is about as big as everyone's files together, so check that it fits. If the disk fills up, or you stop it, no backup is made and the unfinished file is removed.
 
 Then **copy it to another machine**: a backup on the same disk is lost with it. For example:
 
@@ -234,7 +240,7 @@ What people save under Systems (passwords, keys) is in a vault for each person, 
 - **These have it:** a backup made with `--homes`, and a copy or snapshot of the whole VM.
 - **These don't:** a backup from **Settings, Backup and restore**, one made on the machine without `--homes`, and a copy of only the disk with people's files.
 
-Keep a copy off the machine as well. If the file is ever deleted or damaged, you put that one file back, instead of restoring everything. The key stays the same, so one copy is enough until you install a new Workcell or restore a backup from another one.
+Keep a copy off the machine as well. If the file is ever deleted or damaged, you put that one file back, instead of restoring everything. The key stays the same, so one copy is enough until you make a new key, install a new Workcell or restore a backup from another one.
 
 **To save it**, copy it to another machine:
 
@@ -274,11 +280,40 @@ sudo bash /opt/workcell/current/deploy/install.sh --restore /root/workcell.wcbac
 
 With `--homes` in the backup, count on a few minutes for each person: their workspaces are made again.
 
-The vaults and their key come back too. If the backup doesn't have the key (one made with `--without-vaults`, or before 0.14.5 while the key was missing or damaged), the restore says so and leaves the vaults and the key on this machine as they are.
+The backup is read and checked first. If the passphrase is wrong or the file is damaged, nothing is replaced and Workcell keeps running.
+
+The vaults and their key come back too. If the machine had another key, the restore keeps that one and says so: see [A vault that needs the old key](#a-vault-that-needs-the-old-key).
+
+If the backup doesn't have the key (one made with `--without-vaults`, or before 0.14.5 while the key was missing or damaged), the restore says so and leaves the vaults and the key on this machine as they are. The machine needs a good key of its own then. Without one the restore stops before it changes anything: put the key back or make a new one first, as under [The vault key is missing](#the-vault-key-is-missing).
 
 Sign in as you did when the backup was made. Workcell then asks you to **look over the users**: anyone you disabled or removed since, and any passkey taken away, is back. Fix that first.
 
 What was replaced is kept for 7 days in `/var/lib/workcell/state/restore-previous`.
+
+### A vault that needs the old key
+
+A backup from another Workcell, or from before you made a new vault key, has another key than the machine it's restored on. The restore puts the backup's key in place, because the vaults in the backup need it. The key that was there is kept beside it, with the date and time (UTC) in its name, like `/etc/workcell/vault.key.20270115T093000Z`.
+
+A vault on this machine that isn't in the backup still needs that old key. The restore lists those, each with its workspace and its owner:
+
+```text
+  wc-k3v9q0x7ab  kim@example.com
+```
+
+Nothing in them is lost, but they stay closed. To get one back:
+
+1. The backup replaced the accounts too. If the owner isn't under **Settings, Users** any more, invite them again, and let them sign in once so that they get a workspace. They shouldn't save anything under Systems yet.
+2. On the machine, with the workspace and the owner from the list, and the name of the old key:
+
+```sh
+sudo bash /opt/workcell/current/deploy/install.sh --open-vault wc-k3v9q0x7ab --old-key /etc/workcell/vault.key.20270115T093000Z --for kim@example.com
+```
+
+This locks that vault with today's key and gives it to that person. Their workspace restarts, and everything they saved is under Systems again. A vault that already has something in it is never replaced.
+
+Do this for each vault on the list. Then delete the old key, or keep it as safe as the one in use. Don't put it back in the place of `vault.key`: that closes the vaults that came with the backup.
+
+If the restore stopped halfway, run it again. If you'd rather keep what was on the machine, put the old key back with the command that the restore showed, and restart the VM. Vaults that were already restored by then came with the backup's key and stay closed.
 
 ### Restore onto a new machine
 
@@ -405,13 +440,15 @@ It needs the internet and 8 GB free on the system's disk, and takes a few minute
 
 ### The vault key is missing
 
-`/etc/workcell/vault.key` opens what people saved under Systems. A new key doesn't open the vaults you have, so without it the installer and updates stop, and change nothing. A backup with `--homes` stops too. Put the old one back:
+`/etc/workcell/vault.key` opens what people saved under Systems. A new key doesn't open the vaults you have, so without it the installer and updates stop, and change nothing. A backup with `--homes` stops too, and a vault that restarts stays closed. The same goes for a damaged file: it has to be one line of 64 letters and digits. Put the old one back:
 
 - **From your own copy:** see [The vault key](#the-vault-key).
 - **From a snapshot or copy of the VM:** copy that file to the same place, then `sudo chmod 400 /etc/workcell/vault.key`.
 - **From a backup made with `--homes`:** [restore it](#restore). That replaces everything else with the backup too.
 
 Then **Restart** each person's workspace.
+
+Are there files beside it with a date in their name, like `vault.key.20270115T093000Z`? Those are older keys that a restore replaced, not copies of this one.
 
 If the old key is gone for good, so are the saved passwords and keys, for everyone. You can still [back up the rest](#the-vault-key). To start over with empty vaults, make a new key, remove what the old one closed, and restart the VM:
 
