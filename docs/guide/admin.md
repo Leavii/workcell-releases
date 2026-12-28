@@ -27,6 +27,7 @@ Each [release](https://github.com/Leavii/workcell-releases/releases/latest) has 
 4. Open the address. The browser warns about the certificate, because Workcell made it itself: go on.
 5. Enter the setup code (small letters are fine, and you can leave out the dash), your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
 6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents. One that is still installing gets its **Sign in** button as soon as it's there. You don't have to wait: click **Finish** and sign in later, under **Settings**, **Agents**.
+7. Before people save passwords and keys under Systems, set up [a backup that has those too](#backup-and-restore), and keep [a copy of the vault key](#the-vault-key) somewhere else.
 
 Whoever sees the console can set Workcell up, and later can get a root shell there. Set it up right away, and guard access to the console. There is no default password, and nobody can sign in over SSH until you add a key to `/root/.ssh/authorized_keys`, in the console's root shell.
 
@@ -203,7 +204,7 @@ There are two kinds. Both are one encrypted file, and **without its passphrase i
 | Chat history                          | Yes                                   | Yes                            |
 | People's files                        | **No**                                | Yes                            |
 | The agents' sign-ins                  | **No**                                | Yes                            |
-| The vaults (Systems)                  | **No**                                | Yes                            |
+| The vaults (Systems) and their key    | **No**                                | Yes                            |
 | The address, HTTPS and `workcell.env` | No                                    | No                             |
 
 ### Make one
@@ -226,6 +227,39 @@ scp /root/workcell.wcbackup you@192.0.2.30:
 
 Snapshots of the whole VM are a good second net. They hold everything, unencrypted.
 
+### The vault key
+
+What people save under Systems (passwords, keys) is in a vault for each person, and one file on the machine opens them all: `/etc/workcell/vault.key`. Workcell makes it when it's installed. **Without it nobody can open the vaults**, not even you, and there is no other way in.
+
+- **These have it:** a backup made with `--homes`, and a copy or snapshot of the whole VM.
+- **These don't:** a backup from **Settings, Backup and restore**, one made on the machine without `--homes`, and a copy of only the disk with people's files.
+
+Keep a copy off the machine as well. If the file is ever deleted or damaged, you put that one file back, instead of restoring everything. The key stays the same, so one copy is enough until you install a new Workcell or restore a backup from another one.
+
+**To save it**, copy it to another machine:
+
+```sh
+sudo scp /etc/workcell/vault.key you@192.0.2.30:workcell-vault.key
+```
+
+Then keep it where you keep the passphrase of your backups, and treat it as one: with it and a copy of the disk, someone can read everything in the vaults. It is one line of 64 letters and digits, so a password manager can hold it. It isn't a backup by itself: the vaults are in the backup with `--homes`.
+
+**To put it back**, on the machine:
+
+```sh
+sudo scp you@192.0.2.30:workcell-vault.key /etc/workcell/vault.key
+sudo chown root:root /etc/workcell/vault.key
+sudo chmod 400 /etc/workcell/vault.key
+```
+
+Then **Restart** each person's workspace, under **Settings, Users**, **Edit…**.
+
+If the key is missing or damaged, a backup with `--homes` stops and says so, because the vaults in it couldn't be opened. Is the key gone for good? Then back up everything else with `--without-vaults`:
+
+```sh
+sudo bash /opt/workcell/current/deploy/install.sh --backup /root/workcell.wcbackup --homes --without-vaults
+```
+
 ### Restore
 
 A restore **replaces** all that the backup has. Everyone is signed out, and invites end.
@@ -239,6 +273,8 @@ sudo bash /opt/workcell/current/deploy/install.sh --restore /root/workcell.wcbac
 ```
 
 With `--homes` in the backup, count on a few minutes for each person: their workspaces are made again.
+
+The vaults and their key come back too. If the backup doesn't have the key (one made with `--without-vaults`, or before 0.14.5 while the key was missing or damaged), the restore says so and leaves the vaults and the key on this machine as they are.
 
 Sign in as you did when the backup was made. Workcell then asks you to **look over the users**: anyone you disabled or removed since, and any passkey taken away, is back. Fix that first.
 
@@ -369,14 +405,15 @@ It needs the internet and 8 GB free on the system's disk, and takes a few minute
 
 ### The vault key is missing
 
-`/etc/workcell/vault.key` opens what people saved under Systems. A new key doesn't open the vaults you have, so without it the installer and updates stop, and change nothing. Put the old one back:
+`/etc/workcell/vault.key` opens what people saved under Systems. A new key doesn't open the vaults you have, so without it the installer and updates stop, and change nothing. A backup with `--homes` stops too. Put the old one back:
 
+- **From your own copy:** see [The vault key](#the-vault-key).
 - **From a snapshot or copy of the VM:** copy that file to the same place, then `sudo chmod 400 /etc/workcell/vault.key`.
 - **From a backup made with `--homes`:** [restore it](#restore). That replaces everything else with the backup too.
 
 Then **Restart** each person's workspace.
 
-If the old key is gone for good, so are the saved passwords and keys, for everyone. To start over with empty vaults, make a new key, remove what the old one closed, and restart the VM:
+If the old key is gone for good, so are the saved passwords and keys, for everyone. You can still [back up the rest](#the-vault-key). To start over with empty vaults, make a new key, remove what the old one closed, and restart the VM:
 
 ```sh
 sudo sh -c 'umask 377; openssl rand -hex 32 >/etc/workcell/vault.key; rm -f /home/workcell/wcv-*/vault.sealed; reboot'
