@@ -316,6 +316,7 @@ journalctl -u workcell -n 50
 
 - **It names a setting:** something in `/etc/workcell/workcell.env` is wrong. Fix it, then `sudo systemctl restart workcell`.
 - **`EADDRINUSE`:** something else has the port. `sudo ss -ltnp` shows what.
+- **It says that credentials failed (`status=243/CREDENTIALS`):** [the state key is missing](#the-state-key-is-missing).
 - **It started after an update:** see [If it doesn't go back](#if-it-doesnt-go-back).
 - **Nothing helps:** run the installer again, `sudo bash /opt/workcell/current/deploy/install.sh`. It repairs the installation and keeps all data.
 
@@ -325,7 +326,7 @@ journalctl -u workcell -n 50
 
 - **`/home/workcell`**, people's files: ask them to delete some and empty their **Trash**, set a disk limit under **Settings, Users**, **Edit…**, or make it bigger.
 - **`/var/lib/workcell/state`**, accounts and chat history: new messages stop being added to the history, but chats keep working. People can delete old chats under **Settings, Chats**, or make it bigger.
-- **`/`**, the system: `sudo journalctl --vacuum-size=200M` and `sudo apt-get clean`. Take old backups off it.
+- **`/`**, the system: `sudo journalctl --vacuum-size=200M` and `sudo apt-get clean`. Take old backups off it. Without a second disk, most of it is `/var/lib/workcell/pool.img`: the space set aside for everyone's files. Leave that one alone.
 
 **To make it bigger, add a disk.** Take a backup first. Add a blank disk to the VM, find its name with `lsblk`, then, for a disk called `/dev/sdb`:
 
@@ -368,14 +369,33 @@ It needs the internet and 8 GB free on the system's disk, and takes a few minute
 
 ### The vault key is missing
 
-`/etc/workcell/vault.key` opens what people saved under Systems. **Don't run the installer or an update first:** they make a new key, and that doesn't open the vaults you have. Put the old one back:
+`/etc/workcell/vault.key` opens what people saved under Systems. A new key doesn't open the vaults you have, so without it the installer and updates stop, and change nothing. Put the old one back:
 
 - **From a snapshot or copy of the VM:** copy that file to the same place, then `sudo chmod 400 /etc/workcell/vault.key`.
 - **From a backup made with `--homes`:** [restore it](#restore). That replaces everything else with the backup too.
 
-Then **Restart** each person's workspace. This also helps if a new key was made already.
+Then **Restart** each person's workspace.
 
-If the old key is gone for good, so are the saved passwords and keys, for everyone. To start over with empty vaults, run `sudo bash /opt/workcell/current/deploy/install.sh`, then `sudo sh -c 'rm /home/workcell/wcv-*/vault.sealed'`, and restart the VM.
+If the old key is gone for good, so are the saved passwords and keys, for everyone. To start over with empty vaults, make a new key, remove what the old one closed, and restart the VM:
+
+```sh
+sudo sh -c 'umask 377; openssl rand -hex 32 >/etc/workcell/vault.key; rm -f /home/workcell/wcv-*/vault.sealed; reboot'
+```
+
+### The state key is missing
+
+`/etc/workcell/state.key` opens the secrets that sign-in needs: those of everyone's authenticator app, and the one for your OpenID provider. Without it Workcell doesn't start again after a stop, and the installer and updates stop, and change nothing. Put the old one back:
+
+- **From a snapshot or copy of the VM:** copy that file to the same place, then `sudo chmod 400 /etc/workcell/state.key` and `sudo systemctl restart workcell`.
+- **From any backup:** [restore it](#restore) on the machine. That replaces everything else in the backup too.
+
+If the old key is gone for good, make a new one:
+
+```sh
+sudo sh -c 'umask 377; openssl rand -hex 32 >/etc/workcell/state.key; systemctl restart workcell'
+```
+
+Passkeys work as before, passwords don't: their authenticator codes can't be checked any more. Give those people a new link with **Reset sign-in…** under **Settings, Users**, **Edit…**. If you can't sign in yourself, see [Locked out](#locked-out). With an OpenID provider, enter its client secret again under **Settings, Sign-in**.
 
 ## Security in plain words
 
