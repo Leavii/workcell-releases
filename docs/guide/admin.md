@@ -26,7 +26,7 @@ Each [release](https://github.com/Leavii/workcell-releases/releases/latest) has 
 3. Start it and open the VM's console. After a minute or two it shows the address to open and a setup code, like `7K3QM-X9TDB`. Until then it can say that Workcell is inactive: just wait. A code works for 7 days; restart the VM for a new one. No address? There's no DHCP on that network: choose **1) Network** and set one.
 4. Open the address. The browser warns about the certificate, because Workcell made it itself: go on.
 5. Enter the setup code (small letters are fine, and you can leave out the dash), your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
-6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents. They can still be installing then: click **Finish** and sign in later, under **Settings**, **Agents**.
+6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents. One that is still installing gets its **Sign in** button as soon as it's there. You don't have to wait: click **Finish** and sign in later, under **Settings**, **Agents**.
 
 Whoever sees the console can set Workcell up, and later can get a root shell there. Set it up right away, and guard access to the console. There is no default password, and nobody can sign in over SSH until you add a key to `/root/.ssh/authorized_keys`, in the console's root shell.
 
@@ -355,6 +355,27 @@ The new disk has to be at least as big as that file. Restart the VM at the end.
 4. Is the disk full, or that person's disk limit reached? Then nothing can start in it: raise the limit.
 
 If everyone's are down, restart the VM.
+
+### The workspace image is missing
+
+Every workspace is made from one file, `/var/lib/workcell/workspace-image.tar`. Without it, no workspace can be made, repaired or restarted. Make it again in [a root shell](#a-root-shell), on the VM image as on your own Debian:
+
+```sh
+sudo bash /opt/workcell/current/deploy/install.sh
+```
+
+It needs the internet and 8 GB free on the system's disk, and takes a few minutes. It also updates Workcell if there's a newer version, and keeps all data. A workspace that failed for this is made by itself afterwards, a few minutes later; for one that isn't, use **Repair**.
+
+### The vault key is missing
+
+`/etc/workcell/vault.key` opens what people saved under Systems. **Don't run the installer or an update first:** they make a new key, and that doesn't open the vaults you have. Put the old one back:
+
+- **From a snapshot or copy of the VM:** copy that file to the same place, then `sudo chmod 400 /etc/workcell/vault.key`.
+- **From a backup made with `--homes`:** [restore it](#restore). That replaces everything else with the backup too.
+
+Then **Restart** each person's workspace. This also helps if a new key was made already.
+
+If the old key is gone for good, so are the saved passwords and keys, for everyone. To start over with empty vaults, run `sudo bash /opt/workcell/current/deploy/install.sh`, then `sudo sh -c 'rm /home/workcell/wcv-*/vault.sealed'`, and restart the VM.
 
 ## Security in plain words
 
