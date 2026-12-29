@@ -10,7 +10,7 @@ Workcell runs on a virtual machine of its own (amd64). Give it:
 
 - 4 CPUs and 8 GB of memory or more
 - a 40 GB disk
-- if you can, a second, blank disk for people's files, 16 GB or more. Count on 8 GB for each person before they save anything. Without a second disk they go on the first, with room for one or two people; you can [move them later](#disk-full)
+- if you can, a second, blank disk for people's files, 16 GB or more. Count on 1.5 GB for each person before they save anything. Without a second disk they go on the first, with room for a few people; you can [move them later](#disk-full)
 - one network card
 
 ### The VM image
@@ -26,7 +26,7 @@ Each [release](https://github.com/Leavii/workcell-releases/releases/latest) has 
 3. Start it and open the VM's console. After a minute or two it shows the address to open and a setup code, like `7K3QM-X9TDB`. Until then it can say that Workcell is inactive: just wait. A code works for 7 days; restart the VM for a new one. No address? There's no DHCP on that network: choose **1) Network** and set one.
 4. Open the address. The browser warns about the certificate, because Workcell made it itself: go on.
 5. Enter the setup code (small letters are fine, and you can leave out the dash), your email and your name, then choose how you sign in. Chrome doesn't allow passkeys with this certificate: use a password and an authenticator app for now, and add a passkey once Workcell has a real one.
-6. Your workspace is made, which takes a few minutes the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents. One that is still installing gets its **Sign in** button as soon as it's there. You don't have to wait: click **Finish** and sign in later, under **Settings**, **Agents**.
+6. Your workspace is made, which takes up to a minute the first time. Then **Set up Workcell** asks for the network and address, and offers to sign in to the agents. One that is still installing gets its **Sign in** button as soon as it's there. You don't have to wait: click **Finish** and sign in later, under **Settings**, **Agents**.
 7. Before people save passwords and keys under Systems, set up [a backup that has those too](#backup-and-restore), and keep [a copy of the vault key](#the-vault-key) somewhere else.
 
 Whoever sees the console can set Workcell up, and later can get a root shell there. Set it up right away, and guard access to the console. There is no default password, and nobody can sign in over SSH until you add a key to `/root/.ssh/authorized_keys`, in the console's root shell.
@@ -158,7 +158,7 @@ Every user has a workspace: a container of their own with their files, agents an
 - **Internet and LAN, not this machine**
 - **Internet only:** the default. Private addresses are blocked.
 
-**Disk, CPU cores and memory** are ceilings, not reservations: together they can add up to more than the machine has. New users get 25 GB, 2 cores and 4 GB. Before someone has saved anything, their workspace, agents and vault already take about 8 GB of the machine's disk. About 3 GB of that counts toward their limit. The first admin has the full network and no limits.
+**Disk, CPU cores and memory** are ceilings, not reservations: together they can add up to more than the machine has. New users get 25 GB, 2 cores and 4 GB. Before someone has saved anything, their agents already take about 1.2 GB, which counts toward their limit. The system their workspace runs on (Debian, Chrome, the tools) is on the machine once, about 1 GB for everyone, and counts toward nobody's. The first admin has the full network and no limits.
 
 ## Updates
 
@@ -166,7 +166,7 @@ Every user has a workspace: a container of their own with their files, agents an
 
 **A bad update goes back by itself.** Before the switch, Workcell copies its accounts, settings and history. If the new version doesn't come up and answer within 3 minutes, the old version and that copy are put back. It does the same after a power cut halfway. **Settings, Updates** then says what went wrong, and the whole log is under **Logs…**, **Last update**.
 
-It needs free disk space for that copy, and up to 8 GB more when the workspace image changes. If there isn't enough, it says so and changes nothing.
+It needs free disk space for that copy, and up to 8 GB more while a new workspace image is made. The new image takes about 1 GB once it's there, and the old one goes when nobody's workspace runs on it any more. If there isn't enough, it says so and changes nothing.
 
 ### If it doesn't go back
 
@@ -278,7 +278,7 @@ On the machine, for either kind:
 sudo bash /opt/workcell/current/deploy/install.sh --restore /root/workcell.wcbackup
 ```
 
-With `--homes` in the backup, count on a few minutes for each person: their workspaces are made again.
+With `--homes` in the backup it takes longer: everyone's files are unpacked, and their workspaces are made again.
 
 The backup is read and checked first. If the passphrase is wrong or the file is damaged, nothing is replaced and Workcell keeps running.
 
@@ -287,6 +287,8 @@ The vaults and their key come back too. If the machine had another key, the rest
 If the backup doesn't have the key (one made with `--without-vaults`, or before 0.14.5 while the key was missing or damaged), the restore says so and leaves the vaults and the key on this machine as they are. The machine needs a good key of its own then. Without one the restore stops before it changes anything: put the key back or make a new one first, as under [The vault key is missing](#the-vault-key-is-missing).
 
 Sign in as you did when the backup was made. Workcell then asks you to **look over the users**: anyone you disabled or removed since, and any passkey taken away, is back. Fix that first.
+
+Someone who isn't in the backup has no account any more, but their files stay: see [Workspaces a restore left behind](#workspaces-a-restore-left-behind).
 
 What was replaced is kept for 7 days in `/var/lib/workcell/state/restore-previous`.
 
@@ -315,9 +317,48 @@ Do this for each vault on the list. Then delete the old key, or keep it as safe 
 
 If the restore stopped halfway, run it again. If you'd rather keep what was on the machine, put the old key back with the command that the restore showed, and restart the VM. Vaults that were already restored by then came with the backup's key and stay closed.
 
+### Workspaces a restore left behind
+
+A restore replaces the accounts with the backup's. Someone who joined after the backup was made has no account any more, but their files and their vault stay on the machine. A restore on the machine lists those workspaces, each with its owner:
+
+```text
+  wc-k3v9q0x7ab  kim@example.com
+```
+
+After a restore in the browser, the list is in **Logs…**, in Workcell's own log. Nothing is deleted by itself: such a workspace keeps running and taking up disk space until you remove it.
+
+**To give someone their files back**, invite them again and let them sign in once, so that they get a new workspace. Then, on the machine, look up its name:
+
+```sh
+sudo ls -lt /home/workcell
+```
+
+The newest folder that starts with `wc-` is theirs. Copy the files from the old workspace (the first name) to the new one (the second):
+
+```sh
+cd /
+sudo sh -c 'tar -C /home/workcell/wc-k3v9q0x7ab -c Projects | runuser -u wc-p8d2m4c6zt -- tar -C /home/workcell/wc-p8d2m4c6zt -x'
+```
+
+Their folders are in the tree again. A file that's in both is replaced by the old one. For what they saved under Systems, see [A vault that needs the old key](#a-vault-that-needs-the-old-key): the same command moves a vault to a new account. If the restore didn't name an old key, use the one in place: `--old-key /etc/workcell/vault.key`.
+
+**To keep a copy only**, put everything of theirs in one file:
+
+```sh
+sudo tar -C /home/workcell -czf /root/kim.tar.gz wc-k3v9q0x7ab
+```
+
+**To remove the workspace for good**, with its files and its vault:
+
+```sh
+sudo /opt/workcell/current/deploy/workcell-helper remove wc-k3v9q0x7ab
+```
+
+It answers `ok`. This can't be undone, so check the name twice: it removes the workspace of someone who still has an account just the same.
+
 ### Restore onto a new machine
 
-1. [Install](#install) Workcell on the new VM, of the same version as the backup or newer. For a backup with `--homes`, give it a second disk with 8 GB for each person, plus room for all their files twice: they are unpacked first, then put in place.
+1. [Install](#install) Workcell on the new VM, of the same version as the backup or newer. For a backup with `--homes`, give it a second disk with 1.5 GB for each person, plus room for all their files twice: they are unpacked first, then put in place.
 2. Put the backup on it. From the new machine: `scp you@192.0.2.30:workcell.wcbackup /root/`.
 3. Run the restore on the machine, as above. On a VM image you can also make the first admin with the setup code and choose **Restore a backup…** in the setup wizard, if the backup was made in the browser.
 4. Set the address, which isn't in the backup: **Settings, Network**, or `--origin` and `--https` on the installer. With the same name as before, passkeys work again as soon as the name points to the new machine. Until then, sign in with a password.
@@ -388,6 +429,7 @@ journalctl -u workcell -n 50
 - **It names a setting:** something in `/etc/workcell/workcell.env` is wrong. Fix it, then `sudo systemctl restart workcell`.
 - **`EADDRINUSE`:** something else has the port. `sudo ss -ltnp` shows what.
 - **It says that credentials failed (`status=243/CREDENTIALS`):** [the state key is missing](#the-state-key-is-missing).
+- **It can't read the state key:** the key is damaged. [Put the old one back](#the-state-key-is-missing).
 - **It started after an update:** see [If it doesn't go back](#if-it-doesnt-go-back).
 - **Nothing helps:** run the installer again, `sudo bash /opt/workcell/current/deploy/install.sh`. It repairs the installation and keeps all data.
 
@@ -422,7 +464,7 @@ The new disk has to be at least as big as that file. Restart the VM at the end.
 ### A workspace that won't come up
 
 1. **Settings, Users**, **Edit…** for that person, **Restart**.
-2. Still not: **Repair**, in the same place. It sets the workspace up again and keeps its files. That can take a few minutes: the page shows how far it is, and why if it fails. You can close it meanwhile.
+2. Still not: **Repair**, in the same place. It sets the workspace up again and keeps its files. That can take a minute: the page shows how far it is, and why if it fails. You can close it meanwhile.
 3. **Logs…**, then that person's workspace, says why.
 4. Is the disk full, or that person's disk limit reached? Then nothing can start in it: raise the limit.
 
@@ -430,7 +472,7 @@ If everyone's are down, restart the VM.
 
 ### The workspace image is missing
 
-Every workspace is made from one file, `/var/lib/workcell/workspace-image.tar`. Without it, no workspace can be made, repaired or restarted. Make it again in [a root shell](#a-root-shell), on the VM image as on your own Debian:
+All workspaces run from one file, `workspace-image.erofs` in `/opt/workcell/current`. When it's missing or damaged, no workspace can be made, repaired or restarted, and none starts with the machine. Those that run may go on until then. Make it again in [a root shell](#a-root-shell), on the VM image as on your own Debian:
 
 ```sh
 sudo bash /opt/workcell/current/deploy/install.sh
@@ -458,10 +500,10 @@ sudo sh -c 'umask 377; openssl rand -hex 32 >/etc/workcell/vault.key; rm -f /hom
 
 ### The state key is missing
 
-`/etc/workcell/state.key` opens the secrets that sign-in needs: those of everyone's authenticator app, and the one for your OpenID provider. Without it Workcell doesn't start again after a stop, and the installer and updates stop, and change nothing. Put the old one back:
+`/etc/workcell/state.key` opens the secrets that sign-in needs: those of everyone's authenticator app, and the one for your OpenID provider. Without it Workcell doesn't start again after a stop, and the installer and updates stop, and change nothing. The same goes for a damaged file: it has to be one line of 64 letters and digits. Put the old one back:
 
 - **From a snapshot or copy of the VM:** copy that file to the same place, then `sudo chmod 400 /etc/workcell/state.key` and `sudo systemctl restart workcell`.
-- **From any backup:** [restore it](#restore) on the machine. That replaces everything else in the backup too.
+- **From any backup:** [restore it](#restore) on the machine. That replaces everything else in the backup too. Move a damaged key away first: `sudo mv /etc/workcell/state.key /etc/workcell/state.key.damaged`.
 
 If the old key is gone for good, make a new one:
 
