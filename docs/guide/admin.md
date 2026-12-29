@@ -55,19 +55,21 @@ A Debian install has no Workcell console: you have your own way in, over SSH.
 
 ### Check a download
 
-`install.sh` checks what it downloads. To check an image yourself, put it in a folder with its `.sha256` and `.sha256.sig` files and run:
+`install.sh` checks what it downloads. To check an image yourself, put it in a folder with its `.sha256` and `.sha256.sig.next` files and run:
 
 ```sh
 cat >release.pub <<'KEY'
 -----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAWcskSswXPlm+VGIfGc96/bTBXjI95O7zxm0G8exCcHc=
+MCowBQYDK2VwAyEAUsM5k/dr9OAnRS8udnCVEI8XCoRWwiOTqT8HcbTmAs8=
 -----END PUBLIC KEY-----
 KEY
 f=workcell-VERSION-amd64.qcow2
-openssl pkeyutl -verify -rawin -pubin -inkey release.pub -in "$f.sha256" -sigfile "$f.sha256.sig" && sha256sum -c "$f.sha256"
+openssl pkeyutl -verify -rawin -pubin -inkey release.pub -in "$f.sha256" -sigfile "$f.sha256.sig.next" && sha256sum -c "$f.sha256"
 ```
 
 It should say `Signature Verified Successfully`, then `OK`.
+
+This is a new key, since 0.16.0. That release is signed with both: `.sha256.sig` is from the old key, for the Workcells that update to it, and `.sha256.sig.next` from the new one. Later releases have only a `.sha256.sig`, from the new key.
 
 ## How people reach it
 
@@ -168,6 +170,17 @@ Every user has a workspace: a container of their own with their files, agents an
 
 It needs free disk space for that copy, and up to 8 GB more while a new workspace image is made. The new image takes about 1 GB once it's there, and the old one goes when nobody's workspace runs on it any more. If there isn't enough, it says so and changes nothing.
 
+### It says the signature isn't the release key's
+
+Workcell only installs what is signed with Workcell's own key, and that key changed with 0.16.0. A Workcell from before it can update to 0.16.0, but not straight to a later release: it still has the old key. Get the new installer and run it on the machine, as root:
+
+```sh
+curl -fsSLO https://github.com/Leavii/workcell-releases/releases/latest/download/install.sh
+bash install.sh
+```
+
+It updates as **Update** does and keeps all data. On 0.16.0 or later, don't work around this message: the download isn't Workcell's.
+
 ### If it doesn't go back
 
 1. Wait five minutes, then reload the page.
@@ -195,9 +208,13 @@ The same command updates a working Workcell:
 sudo bash /opt/workcell/current/deploy/install.sh
 ```
 
-So does every other run of `install.sh`, a restore or a change of address too, except `--backup`, `--reset-sign-in` and `--open-vault`. `--version v1.2.3` picks a version. Older versions than the one you have aren't supported: restore a backup made with the old version instead.
+So does every other run of `install.sh`, a restore or a change of address too, except `--backup`, `--reset-sign-in` and `--open-vault`. `--version v1.2.3` picks a version. Without it you get the newest release, or keep the version you have if that is newer. Older versions than the one you have aren't supported: restore a backup made with the old version instead.
 
-Debian's own security updates install by themselves on the VM image. On your own Debian, that's up to you. Restart the VM now and then so a new kernel takes effect.
+### Debian and Node.js
+
+On the VM image, Debian's own updates install by themselves, early in the morning, and so do those of Node.js, which runs Workcell. On your own Debian, both are up to you: `sudo apt-get update`, then `sudo apt-get upgrade`.
+
+When Node.js was updated, Workcell restarts by itself to use the new one, on your own Debian too. It's away for a few seconds; chats and workspaces keep running. The VM itself never restarts by itself: do that now and then, so a new kernel takes effect. That does stop everyone's agents.
 
 ## Backup and restore
 
@@ -369,7 +386,7 @@ Try this once before you need it.
 
 ## Watching it
 
-- **Settings, Health and monitoring** shows what's wrong, if anything: the database, the helper that manages workspaces, disks with less than 5% free, workspaces that didn't start, a certificate that isn't renewing.
+- **Settings, Health and monitoring** shows what's wrong, if anything: the database, the helper that manages workspaces, [the firewall](#the-firewall-is-a-problem) between them and your network, disks with less than 5% free, workspaces that didn't start, a certificate that isn't renewing.
 - **For your monitoring system:** make a token on that page, then have it ask for:
 
 ```sh
@@ -432,6 +449,19 @@ journalctl -u workcell -n 50
 - **It can't read the state key:** the key is damaged. [Put the old one back](#the-state-key-is-missing).
 - **It started after an update:** see [If it doesn't go back](#if-it-doesnt-go-back).
 - **Nothing helps:** run the installer again, `sudo bash /opt/workcell/current/deploy/install.sh`. It repairs the installation and keeps all data.
+
+### The firewall is a problem
+
+**Settings, Health and monitoring** says `Problems: firewall` when the rules that enforce everyone's **Network** setting aren't loaded: people without LAN access can then reach your network.
+
+They are nftables rules, in two tables of their own, `workcell` and `workcell-ws`. You can have your own firewall beside them, `nftables.conf` or `ufw`. Loading or stopping `nftables` removes everyone's rules, Workcell's too, but Workcell puts its own back within a second. So this shows only when that keeps failing. See why:
+
+```sh
+journalctl -u workcell-firewall -n 20
+```
+
+- **`bad LAN_NETS entry`:** `LAN_NETS` in `/etc/workcell/workcell.env` has a typing error. Correct it: the rules are back a few seconds later.
+- **Anything else:** `sudo systemctl restart workcell-workspaces workcell-firewall`, or restart the VM.
 
 ### Disk full
 
