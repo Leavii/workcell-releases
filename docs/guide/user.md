@@ -34,7 +34,7 @@ An agent works in the folder its chat is in, so give each project its own.
 
 ## Folders and files
 
-Each folder's menu has what you can do with it: **New chat**, **New folder**, **Upload…**, **Download as .zip**, **Open Shell** and more. You can also drop files onto a folder, up to 1 GB each.
+Each folder's menu has what you can do with it: **New chat**, **New folder**, **Upload…**, **Download as .zip**, **Open Shell** and more. You can also drop files onto a folder, up to 1 GB each. A folder or a `.zip` that you bring in with **Upload…** can be up to 20 GB.
 
 Choose **Open** in a folder's menu to see its files. Click a file to read or edit it. Text files up to 2 MB can be edited, and **Save** keeps your changes. If the agent changed the file while you were editing, Workcell asks whose version to keep.
 
@@ -48,6 +48,8 @@ A chat with an agent has two views, and you can switch between them in the chat'
 
 - **Chat view:** messages, the agent's steps, and buttons to answer it. Best on a phone.
 - **Terminal:** the agent's own screen, with everything it can do.
+
+An agent in a terminal normally asks first whether you trust the folder. Workcell answers yes for you, because you chose to work there. That also lets a repository's own settings run commands without asking, so **look through a repository from someone you don't know before you open an agent in it**.
 
 When an agent wants to change something, it asks: **Allow**, **Always allow**, **Allow the rest of this chat** or **Deny**. Under the message box you choose how much Claude asks (**Ask before edits**, **Accept edits**, **Plan** or **Auto**), the model, and the **Effort**. With **Plan** it looks around and proposes first. With **Auto** a safety check decides instead of you.
 
@@ -87,15 +89,27 @@ If a merge or rebase gets stuck, the page says so and offers **Abort**, which pu
 A folder can stay the same here and in Nextcloud or OneDrive, both ways.
 
 1. Add your account under **Settings, Sync**.
-2. In the folder's menu, choose **Sync with…**, then the folder in your cloud.
+2. In the folder's menu, choose **Sync with…**, then the folder in your cloud. If both have the same name, they sync with each other. If not, the cloud's folder comes as a new folder inside yours.
 3. If both sides already have files, choose which wins where they differ.
 
-It syncs every few minutes. **Sync** in the folder's menu shows how it's going, and has **Sync now**, **Pause** and **Stop syncing…**. When you stop, your cloud keeps its files, and you choose whether the copy here stays or goes to the trash.
+It syncs a little after you change something here, and looks every few minutes for changes in your cloud. The first time can take long for a big folder. **Sync** in the folder's menu shows how it's going, and has **Sync now**, **Pause** and **Stop syncing…**. When you stop, your cloud keeps its files, and you choose whether the copy here stays or goes to the trash.
 
 - **A conflict:** the file changed on both sides. Both versions are kept: open them, then keep one.
 - **It stopped to ask:** a lot of files were deleted or changed at once. Check that you meant that before you choose **Sync anyway**.
 
-Don't sync a git repository: use git for that.
+**Not synced:** `node_modules` and `.venv`, on either side. What's in them is made for one kind of computer: install it again on the other one. Nor is `.htaccess`, which Nextcloud refuses. The other side doesn't keep links, or whether a file can be run as a program.
+
+### Projects with git in them
+
+A folder with git repositories syncs whole, commits and branches too, so you can go on where you stopped on another computer. Sync all of a repository, not a folder inside it.
+
+**Work on one computer at a time, and let it finish:** before you change computers, wait until both say they're done. While a repository is on its way, the other side can have half of it.
+
+If branches changed on both sides anyway, Workcell copies nothing and tells you. Choose **Keep this one** or **Keep the cloud's**. The other goes to the trash here first, commits and all.
+
+**Coming from Windows:** text files there often end their lines in another way. Git doesn't show them as changed here, but a script with such endings doesn't run. Ask the agent to convert it.
+
+**To move a project here without waiting for all of it to download:** pack it as a `.zip`, bring it in with **Upload…**, then choose **Sync with…** in its menu, and the same project in your cloud. Both folders need the same name. What's already the same isn't sent again.
 
 ## Systems and the vault
 
