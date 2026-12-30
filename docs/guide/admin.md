@@ -166,6 +166,14 @@ Every user has a workspace: a container of their own with their files, agents an
 
 **Settings, Updates** shows the version you have and whether a newer one is out. **Check again** looks right now. Below are the ten newest versions with their dates; **What changed** opens a version's notes. **Update to** the new version does the rest. Workcell is away for about a minute, open chats carry on afterwards, and nobody's files are touched. If the new version changes the system that workspaces run on, they restart too: chats resume, but what was running in them stops, so pick a quiet moment. [Make a backup](#backup-and-restore) first anyway.
 
+**Update automatically** does it without you:
+
+- **Off:** the default. New versions wait until an admin updates.
+- **Live:** Workcell looks every 15 minutes and installs a new version right away, whoever is working. If one is out already, it asks first, then starts.
+- **An hour of the day,** in your time zone. A new version is installed in that hour. Pick a quiet one.
+
+It never installs a version that went back once: that waits for you, or for the next version. If an update stopped before it changed anything (no internet or a full disk, for example), it's tried again the next day, or with **Live** after 15 minutes, then more and more rarely, down to once a day. Automatic updates are in the **Audit log** too. They don't make a backup for you, so make one now and then.
+
 **A bad update goes back by itself.** Before the switch, Workcell copies its accounts, settings and history. If the new version doesn't come up and answer within 3 minutes, the old version and that copy are put back. It does the same after a power cut halfway. **Settings, Updates** then says what went wrong, and the whole log is under **Logs…**, **Last update**.
 
 It needs free disk space for that copy, and up to 8 GB more while a new workspace image is made. The new image takes about 1 GB once it's there, and the old one goes when nobody's workspace runs on it any more. If there isn't enough, it says so and changes nothing.
