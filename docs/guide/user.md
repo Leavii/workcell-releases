@@ -65,6 +65,8 @@ Attach files or images with the paperclip, by pasting, or by dropping them in.
 
 That browser is a real Chrome in your workspace. You can watch, click and type in it. If a site needs you to sign in, do it there, and the agent carries on from where you are. It stays signed in, so don't use it for accounts the agent shouldn't touch.
 
+With many tabs open there, scroll them with the mouse wheel, or pick one from **What’s open**, the list beside them. It also has what the agent opened and you closed.
+
 If Chrome hangs, **Restart Chrome** above the picture helps.
 
 ## Agents
