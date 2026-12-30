@@ -164,7 +164,7 @@ Every user has a workspace: a container of their own with their files, agents an
 
 ## Updates
 
-**Settings, Updates** shows the version you have and whether a newer one is out. **Check again** looks right now. **Update to** the new version does the rest. Workcell is away for about a minute, open chats carry on afterwards, and nobody's files are touched. If the new version changes the system that workspaces run on, they restart too: chats resume, but what was running in them stops, so pick a quiet moment. [Make a backup](#backup-and-restore) first anyway.
+**Settings, Updates** shows the version you have and whether a newer one is out. **Check again** looks right now. Below are the ten newest versions with their dates; **What changed** opens a version's notes. **Update to** the new version does the rest. Workcell is away for about a minute, open chats carry on afterwards, and nobody's files are touched. If the new version changes the system that workspaces run on, they restart too: chats resume, but what was running in them stops, so pick a quiet moment. [Make a backup](#backup-and-restore) first anyway.
 
 **A bad update goes back by itself.** Before the switch, Workcell copies its accounts, settings and history. If the new version doesn't come up and answer within 3 minutes, the old version and that copy are put back. It does the same after a power cut halfway. **Settings, Updates** then says what went wrong, and the whole log is under **Logs…**, **Last update**.
 
