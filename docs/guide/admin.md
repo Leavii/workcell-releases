@@ -55,7 +55,7 @@ A Debian install has no Workcell console: you have your own way in, over SSH.
 
 ### Check a download
 
-`install.sh` checks what it downloads. To check an image yourself, put it in a folder with its `.sha256` and `.sha256.sig.next` files and run:
+`install.sh` checks what it downloads. To check an image yourself, put it in a folder with its `.sha256` and `.sha256.sig` files and run:
 
 ```sh
 cat >release.pub <<'KEY'
@@ -64,12 +64,12 @@ MCowBQYDK2VwAyEAUsM5k/dr9OAnRS8udnCVEI8XCoRWwiOTqT8HcbTmAs8=
 -----END PUBLIC KEY-----
 KEY
 f=workcell-VERSION-amd64.qcow2
-openssl pkeyutl -verify -rawin -pubin -inkey release.pub -in "$f.sha256" -sigfile "$f.sha256.sig.next" && sha256sum -c "$f.sha256"
+openssl pkeyutl -verify -rawin -pubin -inkey release.pub -in "$f.sha256" -sigfile "$f.sha256.sig" && sha256sum -c "$f.sha256"
 ```
 
 It should say `Signature Verified Successfully`, then `OK`.
 
-This is a new key, since 0.16.0. That release is signed with both: `.sha256.sig` is from the old key, for the Workcells that update to it, and `.sha256.sig.next` from the new one. Later releases have only a `.sha256.sig`, from the new key.
+The key changed with 0.16.0, the one release signed with both: for that one, use its `.sha256.sig.next` in place of `.sha256.sig`.
 
 ## How people reach it
 
@@ -164,7 +164,7 @@ Every user has a workspace: a container of their own with their files, agents an
 
 ## Updates
 
-**Settings, Updates** shows the version you have and the newest one. **Update** does the rest. Workcell is away for about a minute, open chats carry on afterwards, and nobody's files are touched. [Make a backup](#backup-and-restore) first anyway.
+**Settings, Updates** shows the version you have and whether a newer one is out. **Check again** looks right now. **Update to** the new version does the rest. Workcell is away for about a minute, open chats carry on afterwards, and nobody's files are touched. If the new version changes the system that workspaces run on, they restart too: chats resume, but what was running in them stops, so pick a quiet moment. [Make a backup](#backup-and-restore) first anyway.
 
 **A bad update goes back by itself.** Before the switch, Workcell copies its accounts, settings and history. If the new version doesn't come up and answer within 3 minutes, the old version and that copy are put back. It does the same after a power cut halfway. **Settings, Updates** then says what went wrong, and the whole log is under **Logs…**, **Last update**.
 
@@ -172,7 +172,7 @@ It needs free disk space for that copy, and up to 8 GB more while a new workspac
 
 ### It says the signature isn't the release key's
 
-Workcell only installs what is signed with Workcell's own key, and that key changed with 0.16.0. A Workcell from before it can update to 0.16.0, but not straight to a later release: it still has the old key. Get the new installer and run it on the machine, as root:
+Workcell only installs what is signed with Workcell's own key, or with its spare, kept for when that one is lost or stolen. The key changed with 0.16.0. A Workcell from before it can update to 0.16.0, but not straight to a later release: it still has the old key. Get the new installer and run it on the machine, as root:
 
 ```sh
 curl -fsSLO https://github.com/Leavii/workcell-releases/releases/latest/download/install.sh
