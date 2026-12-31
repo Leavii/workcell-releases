@@ -394,7 +394,8 @@ Try this once before you need it.
 
 ## Watching it
 
-- **Settings, Health and monitoring** shows what's wrong, if anything: the database, the helper that manages workspaces, [the firewall](#the-firewall-is-a-problem) between them and your network, disks with less than 5% free, workspaces that didn't start, a certificate that isn't renewing.
+- **Settings, Health and monitoring** shows what's wrong, if anything: the database, the helper that manages workspaces, [the firewall](#the-firewall-is-a-problem) between them and your network, disks with less than 5% free (the system's too, if it's on one of its own), workspaces that didn't start, a certificate that isn't renewing.
+- **The last hour,** on the same page: the machine's CPU, its memory, and how much of the time something waited for the disk. Point at a line to read it at that moment. If Workcell feels slow, one of them is usually high. **What's using it now** says who or what: each person's workspace, the vaults and Workcell itself. It's measured every 15 seconds, and starts over when Workcell restarts. For longer than an hour, use a monitoring system.
 - **For your monitoring system:** make a token on that page, then have it ask for:
 
 ```sh
