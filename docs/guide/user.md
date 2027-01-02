@@ -47,7 +47,7 @@ What you delete goes to **Trash**, at the end of the folder list, for 30 days. *
 A chat with an agent has two views, and you can switch between them in the chat's menu:
 
 - **Chat view:** messages, the agent's steps, and buttons to answer it. Best on a phone.
-- **Terminal:** the agent's own screen, with everything it can do.
+- **Terminal:** the agent's own screen, with everything it can do. With Claude, **Shift+Enter** starts a new line instead of sending.
 
 An agent in a terminal normally asks first whether you trust the folder. Workcell answers yes for you, because you chose to work there. That also lets a repository's own settings run commands without asking, so **look through a repository from someone you don't know before you open an agent in it**.
 
@@ -122,6 +122,7 @@ If branches changed on both sides anyway, Workcell copies nothing and tells you.
 3. Test the connection. The first time, Workcell asks if you trust the machine that answers.
 4. Tell the agent, for example: "go to web01 and check why the disk is full".
 
+- **Import…**, under **Credentials**, adds many at once from a CSV file, as password managers and browsers export it. What you have already stays as it is. Delete the file afterwards: it isn't protected.
 - The agent can ask for a new system or a change. It waits until you confirm it.
 - **A secret** is either **brokered** (only Workcell uses it) or **readable** (the agent may read it). Choose readable only if a program needs the value.
 - **Answer sudo with the login password** gives the agent that password. It's off unless you turn it on.
